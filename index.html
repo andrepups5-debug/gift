@@ -396,7 +396,6 @@
       <button class="main" id="play" type="button">▶ включить музыку</button>
     </div>
 
-    <p class="hint" id="trackInfo">нажми, и зазвучит трек: цветок станет Флавери, а потом он подарит тебе букет</p>
   </main>
 
   <audio id="track" src="Toby_Fox_-_Your_Dad_s_Best_Friend_(mp3.pm).mp3" preload="metadata" loop></audio>
@@ -413,7 +412,6 @@
   const notesBox = document.getElementById("notes");
   const track = document.getElementById("track");
   const btn = document.getElementById("play");
-  const info = document.getElementById("trackInfo");
   const dialog = document.getElementById("dialog");
   const dialogText = document.getElementById("dialogText");
   const stage = document.querySelector(".stage");
@@ -491,10 +489,6 @@
       burst();
     }, 260);
   }
-
-  track.addEventListener("error", function () {
-    info.textContent = "трек не найден, звучит встроенная мелодия";
-  });
 
   function audioCtx() {
     if (!ctx) {
@@ -577,6 +571,8 @@
   let typingFull = "";
   let typed = 0;
   let typeDone = true;
+  let sayCb = null;
+  let advanceFn = null;
 
   function blip() {
     if (!ctx) return;
@@ -589,6 +585,7 @@
     typingFull = text;
     typed = 0;
     typeDone = false;
+    sayCb = cb;
     dialogText.textContent = "* ";
     clearTimeout(typeTimer);
     (function step() {
@@ -596,7 +593,8 @@
         if (typed >= typingFull.length) {
           typeDone = true;
           dialog.classList.add("done");
-          if (cb) cb();
+          const fn = sayCb; sayCb = null;
+          if (fn) fn();
           return;
         }
         dialogText.textContent += typingFull.charAt(typed);
@@ -607,19 +605,30 @@
     })();
   }
 
-  /* клик по сцене — досказать реплику */
+  /* клик 1 — показать весь текст; клик 2 — пропустить (следующая реплика) */
   function skip() {
-    if (typeDone) return false;
-    clearTimeout(typeTimer);
-    dialogText.textContent = "* " + typingFull;
-    typed = typingFull.length;
-    typeDone = true;
-    dialog.classList.add("done");
-    return true;
+    if (!typeDone) {
+      clearTimeout(typeTimer);
+      dialogText.textContent = "* " + typingFull;
+      typed = typingFull.length;
+      typeDone = true;
+      dialog.classList.add("done");
+      const fn = sayCb; sayCb = null;
+      if (fn) fn();
+      return true;
+    }
+    if (advanceFn) {
+      const fn = advanceFn; advanceFn = null;
+      fn();
+      return true;
+    }
+    return false;
   }
 
   function hideDialog() {
     clearTimeout(typeTimer);
+    sayCb = null;
+    advanceFn = null;
     dialog.classList.remove("on");
     dialog.classList.remove("done");
     dialogText.textContent = "";
@@ -628,15 +637,21 @@
     typeDone = true;
   }
 
-  /* проигрываем список реплик подряд */
+  /* проигрываем список реплик подряд; клик ускоряет переход */
   function playLines(list, done) {
     let i = 0;
+    advanceFn = null;
     (function next() {
       say(list[i], function () {
-        nextTimer = setTimeout(function () {
+        advanceFn = function () {
+          advanceFn = null;
+          clearTimeout(nextTimer);
           i++;
           if (i < list.length) next();
           else if (done) done();
+        };
+        nextTimer = setTimeout(function () {
+          if (advanceFn) advanceFn();
         }, 1600);
       });
     })();
@@ -650,6 +665,7 @@
 
     /* цветок -> взрыв -> Флавери в статичной позе */
     transformOn(true);
+    try { track.currentTime = 0; } catch (e) {}
     track.play().catch(function () { synthStart(); });
     label();
 
