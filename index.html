@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flowery: золотой цветок</title>
+<style>
+  :root {
+    --gold-1: #fff6c2;
+    --gold-2: #f7cf5c;
+    --gold-3: #d99a22;
+    --gold-4: #8f5c12;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 14px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #efe6d4;
+    background:
+      radial-gradient(58% 46% at 50% 6%, rgba(247, 207, 92, .11), transparent 70%),
+      radial-gradient(70% 60% at 50% 110%, rgba(120, 70, 160, .20), transparent 70%),
+      linear-gradient(180deg, #0b0912 0%, #120e1c 48%, #0a0810 100%);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 22%, rgba(255, 246, 194, .55), transparent 60%),
+      radial-gradient(1.2px 1.2px at 78% 16%, rgba(255, 246, 194, .40), transparent 60%),
+      radial-gradient(1.6px 1.6px at 62% 74%, rgba(247, 207, 92, .35), transparent 60%),
+      radial-gradient(1.2px 1.2px at 28% 82%, rgba(255, 246, 194, .30), transparent 60%),
+      radial-gradient(1.1px 1.1px at 88% 62%, rgba(255, 246, 194, .28), transparent 60%);
+    animation: twinkle 7s ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
+
+  .card {
+    position: relative;
+    width: min(700px, 100%);
+    padding: 30px 24px 26px;
+    border-radius: 24px;
+    text-align: center;
+    background: linear-gradient(165deg, rgba(44, 35, 60, .92), rgba(20, 15, 29, .95) 55%, rgba(14, 11, 21, .97));
+    border: 1px solid rgba(247, 207, 92, .26);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .03), 0 40px 90px -40px #000, inset 0 0 80px rgba(247, 207, 92, .05);
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(247, 207, 92, .12);
+    border-radius: 18px;
+    pointer-events: none;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(24px, 4.4vw, 36px);
+    font-weight: 600;
+    letter-spacing: .40em;
+    text-indent: .40em;
+    background: linear-gradient(180deg, var(--gold-1), var(--gold-2) 45%, var(--gold-3) 80%, var(--gold-4));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px rgba(247, 207, 92, .28));
+  }
+
+  .sub {
+    margin: 8px 0 0;
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: rgba(239, 230, 212, .5);
+  }
+
+  /* ---------- сцена ---------- */
+  .stage {
+    position: relative;
+    margin: 4px auto 0;
+    display: grid;
+    place-items: center;
+    min-height: 440px;
+  }
+
+  /* ---------- диалоговое окно в стиле Deltarune ---------- */
+  .dialog {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 4px;
+    min-height: 92px;
+    padding: 14px 20px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    text-align: left;
+    background: #000;
+    border: 4px solid #fff;
+    border-radius: 12px;
+    box-shadow: 0 0 0 4px #000, 0 22px 44px -20px #000;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    letter-spacing: .01em;
+    color: #fff;
+    opacity: 0;
+    transform: translateY(12px) scale(.98);
+    transition: opacity .18s ease-out, transform .18s ease-out;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .dialog.on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .dialog-face {
+    flex: 0 0 auto;
+    width: 52px;
+    height: auto;
+    image-rendering: pixelated;
+    margin-top: 2px;
+  }
+
+  .dialog-text {
+    margin: 0;
+    min-height: 1.5em;
+    padding-top: 2px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .dialog-more {
+    position: absolute;
+    right: 12px;
+    bottom: 4px;
+    font-size: 12px;
+    color: #fff;
+    opacity: 0;
+  }
+
+  .dialog.done .dialog-more {
+    opacity: 1;
+    animation: blink 1s steps(2, start) infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .halo {
+    position: absolute;
+    width: min(360px, 82%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(247, 207, 92, .16) 0%, rgba(247, 207, 92, .05) 45%, transparent 70%);
+    filter: blur(8px);
+    animation: halo 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes halo {
+    0%, 100% { transform: scale(1); opacity: .8; }
+    50%      { transform: scale(1.09); opacity: 1; }
+  }
+
+  .figure {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .figure > img { grid-area: 1 / 1; }
+
+  .sunflower {
+    width: min(240px, 60%);
+    height: auto;
+    image-rendering: pixelated;
+    transform-origin: 50% 92%;
+    animation: sway 6s ease-in-out infinite;
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .55)) drop-shadow(0 0 26px rgba(247, 207, 92, .18));
+    transition: opacity .45s steps(5), transform .55s cubic-bezier(.3, 1.4, .5, 1);
+  }
+
+  .flowery {
+    width: auto;
+    height: min(600px, 68vh);
+    max-width: 100%;
+    image-rendering: pixelated;
+    opacity: 0;
+    transform: scale(.55) rotate(-14deg);
+    filter: none;
+    transition: opacity .5s steps(6) .05s, transform .6s cubic-bezier(.3, 1.4, .5, 1);
+    animation: floaty 5s ease-in-out infinite;
+  }
+
+  .figure.on .sunflower {
+    opacity: 0;
+    transform: scale(.5) rotate(10deg);
+  }
+
+  .figure.on .flowery {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  /* покадровая поза: лёгкий пульс в финальном кадре */
+  .figure.pose-on .flowery {
+    opacity: 1;
+    transform: scale(1);
+    animation: poseHold 1.1s ease-in-out infinite;
+  }
+
+  /* вспышка смены спрайта */
+  .figure.on .flowery.swap {
+    opacity: 0;
+    transform: scale(.7);
+    filter: brightness(2.4) saturate(1.6);
+    transition: opacity .2s ease-out, transform .2s ease-out;
+  }
+
+  @keyframes poseHold {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50%      { transform: scale(1.02) translateY(-5px); }
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-1.1deg) translateY(0);   }
+    50%      { transform: rotate(1.1deg)  translateY(-6px); }
+  }
+
+  @keyframes floaty {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -8px; }
+  }
+
+  /* ---------- эффект превращения ---------- */
+  .flash {
+    position: absolute;
+    z-index: 3;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 248, 210, .95), rgba(247, 207, 92, .55) 45%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(.4);
+  }
+
+  .flash.pop { animation: flashPop .7s ease-out; }
+
+  @keyframes flashPop {
+    0%   { opacity: .95; transform: scale(.35); }
+    45%  { opacity: .65; transform: scale(1.15); }
+    100% { opacity: 0;   transform: scale(1.6); }
+  }
+
+  .ring {
+    position: absolute;
+    z-index: 4;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 2px solid rgba(247, 207, 92, .85);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ring.pop { animation: ringPop .8s ease-out forwards; }
+
+  @keyframes ringPop {
+    0%   { opacity: .95; transform: scale(.25); border-width: 4px; }
+    100% { opacity: 0;   transform: scale(2.7); border-width: 1px; }
+  }
+
+  .sparks { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+
+  .spark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    color: #ffe27a;
+    font-size: 13px;
+    opacity: 0;
+    text-shadow: 0 0 10px rgba(247, 207, 92, .7);
+  }
+
+  .spark.pop { animation: sparkFly .9s cubic-bezier(.2, .7, .3, 1) forwards; }
+
+  @keyframes sparkFly {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(.5); }
+    30%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(140deg); }
+  }
+
+  /* ---------- ноты ---------- */
+  .notes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+
+  .note {
+    position: absolute;
+    bottom: 4%;
+    color: rgba(247, 207, 92, .40);
+    text-shadow: 0 0 10px rgba(247, 207, 92, .35);
+    animation: rise linear infinite;
+  }
+
+  @keyframes rise {
+    0%   { transform: translateY(10px) rotate(-10deg); opacity: 0; }
+    15%  { opacity: .95; }
+    70%  { opacity: .5; }
+    100% { transform: translateY(-190px) rotate(12deg); opacity: 0; }
+  }
+
+  /* ---------- кнопка ---------- */
+  .controls { margin-top: 14px; }
+
+  button.main {
+    padding: 12px 30px;
+    font: inherit;
+    font-size: 12.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--gold-2);
+    background: linear-gradient(180deg, rgba(247, 207, 92, .12), rgba(247, 207, 92, .04));
+    border: 1px solid rgba(247, 207, 92, .45);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .25s ease;
+  }
+
+  button.main:hover {
+    color: #1a1206;
+    background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
+    border-color: var(--gold-1);
+    box-shadow: 0 0 26px rgba(247, 207, 92, .35);
+  }
+
+  button.main:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 14px 0 0;
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: rgba(239, 230, 212, .38);
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before, .sunflower, .flowery, .halo, .note { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Flowery</h1>
+    <p class="sub">золотой цветок · музыкальная открытка</p>
+
+    <div class="stage">
+      <div class="halo"></div>
+      <div class="notes" id="notes"></div>
+
+      <div class="figure" id="figure">
+        <img id="sunflower" class="sunflower" src="dome.png?v=1" alt="Пиксельный подсолнух">
+        <img id="flowery" class="flowery" src="flowery_pose_bouquet.png?v=1" alt="Флавери">
+      </div>
+
+      <div class="flash" id="flash"></div>
+      <div class="ring" id="ring"></div>
+      <div class="sparks" id="sparks"></div>
+
+      <div class="dialog" id="dialog">
+        <img class="dialog-face" src="flowery_face.png" alt="">
+        <p class="dialog-text" id="dialogText"></p>
+        <span class="dialog-more" id="dialogMore">▼</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="main" id="play" type="button">▶ включить музыку</button>
+    </div>
+
+    <p class="hint" id="trackInfo">нажми, и зазвучит трек: цветок станет Флавери, а потом он подарит тебе букет</p>
+  </main>
+
+  <audio id="track" src="Toby_Fox_-_Your_Dad_s_Best_Friend_(mp3.pm).mp3" preload="metadata" loop></audio>
+
+<script>
+(function () {
+  "use strict";
+
+  const figure = document.getElementById("figure");
+  const flowery = document.getElementById("flowery");
+  const flash = document.getElementById("flash");
+  const ring = document.getElementById("ring");
+  const sparksBox = document.getElementById("sparks");
+  const notesBox = document.getElementById("notes");
+  const track = document.getElementById("track");
+  const btn = document.getElementById("play");
+  const info = document.getElementById("trackInfo");
+  const dialog = document.getElementById("dialog");
+  const dialogText = document.getElementById("dialogText");
+  const stage = document.querySelector(".stage");
+
+  /* ---------- ноты ---------- */
+  const glyphs = ["♪", "♫", "♩", "♬", "✦"];
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement("span");
+    s.className = "note";
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = (4 + Math.random() * 92) + "%";
+    s.style.fontSize = (9 + Math.random() * 9) + "px";
+    s.style.animationDuration = (7 + Math.random() * 6) + "s";
+    s.style.animationDelay = (Math.random() * 8) + "s";
+    notesBox.appendChild(s);
+  }
+
+  /* ---------- превращение ---------- */
+  function burst() {
+    ring.classList.remove("pop");
+    void ring.offsetWidth;
+    ring.classList.add("pop");
+
+    flash.classList.remove("pop");
+    void flash.offsetWidth;
+    flash.classList.add("pop");
+
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement("span");
+      s.className = "spark";
+      s.textContent = i % 3 === 0 ? "✦" : (i % 2 ? "♪" : "✧");
+      const a = (Math.PI * 2 * i) / 16 + Math.random() * 0.35;
+      const d = 95 + Math.random() * 60;
+      s.style.setProperty("--dx", Math.round(Math.cos(a) * d) + "px");
+      s.style.setProperty("--dy", Math.round(Math.sin(a) * d * 0.8) + "px");
+      s.style.fontSize = (10 + Math.random() * 8) + "px";
+      sparksBox.appendChild(s);
+      void s.offsetWidth;
+      s.classList.add("pop");
+      s.addEventListener("animationend", function () { s.remove(); });
+    }
+  }
+
+  function transformOn(withFx) {
+    if (figure.classList.contains("on")) return;
+    figure.classList.add("on");
+    if (withFx) burst();
+  }
+
+  function transformOff() {
+    figure.classList.remove("on");
+  }
+
+  /* ---------- музыка ---------- */
+  let playing = false;
+  let ctx = null;
+  let loopTimer = null;
+  let poseTimer = null;
+  let frameTimer = null;
+  let nextTimer = null;
+
+  function clearFrames() {
+    clearTimeout(frameTimer);
+    frameTimer = null;
+  }
+
+  /* взрыв -> поза с букетом */
+  function showPose() {
+    flowery.classList.add("swap");
+    burst();
+    frameTimer = setTimeout(function () {
+      flowery.src = "flowery_pose_bouquet.png?v=1";
+      void flowery.offsetWidth;
+      flowery.classList.remove("swap");
+      burst();
+    }, 260);
+  }
+
+  track.addEventListener("error", function () {
+    info.textContent = "трек не найден, звучит встроенная мелодия";
+  });
+
+  function audioCtx() {
+    if (!ctx) {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      ctx = new Ctor();
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  function voice(freq, start, dur, type, vol) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.05);
+  }
+
+  const BARS = [
+    { bass: 130.81, notes: [[659.25, 1], [783.99, 1], [1046.50, 1]] },
+    { bass: 130.81, notes: [[987.77, 1], [783.99, 1], [659.25, 1]] },
+    { bass: 174.61, notes: [[880.00, 1], [698.46, 1], [523.25, 1]] },
+    { bass: 196.00, notes: [[587.33, 1], [698.46, 1], [880.00, 1]] },
+    { bass: 130.81, notes: [[783.99, 1.5], [659.25, 0.5], [523.25, 1]] },
+    { bass: 174.61, notes: [[523.25, 1], [698.46, 1], [880.00, 1]] },
+    { bass: 196.00, notes: [[783.99, 1], [659.25, 1], [587.33, 1]] },
+    { bass: 130.81, notes: [[523.25, 3]] }
+  ];
+
+  const BEAT = 0.30;
+
+  function synthOnce() {
+    const t0 = ctx.currentTime + 0.08;
+    let t = t0;
+    BARS.forEach(function (bar) {
+      voice(bar.bass, t, 1.4, "sine", 0.075);
+      let cursor = t;
+      bar.notes.forEach(function (pair) {
+        const dur = pair[1] * BEAT;
+        voice(pair[0], cursor, dur * 0.92, "triangle", 0.10);
+        cursor += dur;
+      });
+      t = cursor;
+    });
+    return t - t0;
+  }
+
+  function synthStart(loop) {
+    if (!audioCtx()) return;
+    (function run() {
+      const len = synthOnce();
+      loopTimer = setTimeout(function () { if (playing) run(); }, (len + 0.7) * 1000);
+    })();
+  }
+
+  function label() {
+    btn.textContent = playing ? "❚❚ остановить" : "▶ включить музыку";
+  }
+
+  /* ---------- реплики в стиле Deltarune ---------- */
+  const HER_NAME = "дорогая";
+
+  const LINES_BEFORE = [
+    "В этот тихий зимний день я хочу сказать тебе лишь одно.",
+    "Ты рисуешь этот мир, и он становится добрее, светлее и куда красивее, чем был до тебя."
+  ];
+
+  const LINES_AFTER = [
+    "С Днём художника, " + HER_NAME + "!",
+    "Пусть краски в твоей палитре никогда не кончаются, а вдохновение приходит так же часто, как я думаю о тебе."
+  ];
+
+  let typeTimer = null;
+  let typingFull = "";
+  let typed = 0;
+  let typeDone = true;
+
+  function blip() {
+    if (!ctx) return;
+    voice(720 + Math.random() * 160, ctx.currentTime, 0.03, "square", 0.022);
+  }
+
+  function say(text, cb) {
+    dialog.classList.add("on");
+    dialog.classList.remove("done");
+    typingFull = text;
+    typed = 0;
+    typeDone = false;
+    dialogText.textContent = "* ";
+    clearTimeout(typeTimer);
+    (function step() {
+      typeTimer = setTimeout(function () {
+        if (typed >= typingFull.length) {
+          typeDone = true;
+          dialog.classList.add("done");
+          if (cb) cb();
+          return;
+        }
+        dialogText.textContent += typingFull.charAt(typed);
+        if (typed % 3 === 0) blip();
+        typed++;
+        step();
+      }, 28);
+    })();
+  }
+
+  /* клик по сцене — досказать реплику */
+  function skip() {
+    if (typeDone) return false;
+    clearTimeout(typeTimer);
+    dialogText.textContent = "* " + typingFull;
+    typed = typingFull.length;
+    typeDone = true;
+    dialog.classList.add("done");
+    return true;
+  }
+
+  function hideDialog() {
+    clearTimeout(typeTimer);
+    dialog.classList.remove("on");
+    dialog.classList.remove("done");
+    dialogText.textContent = "";
+    typingFull = "";
+    typed = 0;
+    typeDone = true;
+  }
+
+  /* проигрываем список реплик подряд */
+  function playLines(list, done) {
+    let i = 0;
+    (function next() {
+      say(list[i], function () {
+        nextTimer = setTimeout(function () {
+          i++;
+          if (i < list.length) next();
+          else if (done) done();
+        }, 1600);
+      });
+    })();
+  }
+
+  function start() {
+    playing = true;
+    flowery.classList.remove("swap");
+    flowery.src = "flowery_idle.png?v=1";
+    figure.classList.remove("pose-on");
+
+    /* цветок -> взрыв -> Флавери в статичной позе */
+    transformOn(true);
+    track.play().catch(function () { synthStart(); });
+    label();
+
+    clearTimeout(poseTimer);
+    clearTimeout(nextTimer);
+    clearFrames();
+    hideDialog();
+
+    poseTimer = setTimeout(function () {
+      if (!playing) return;
+      playLines(LINES_BEFORE, function () {
+        if (!playing) return;
+        showPose();
+        nextTimer = setTimeout(function () {
+          if (playing) playLines(LINES_AFTER);
+        }, 800);
+      });
+    }, 900);
+  }
+
+  function stop() {
+    playing = false;
+    clearTimeout(poseTimer);
+    clearTimeout(nextTimer);
+    clearFrames();
+    hideDialog();
+    figure.classList.remove("pose-on");
+    flowery.classList.remove("swap");
+    flowery.src = "flowery_idle.png?v=1";
+    transformOff();
+    clearTimeout(loopTimer);
+    track.pause();
+    label();
+  }
+
+  btn.addEventListener("click", function () { playing ? stop() : start(); });
+  stage.addEventListener("click", function () { skip(); });
+
+  if (location.hash === "#talk1") {
+    transformOn(false);
+    flowery.src = "flowery_idle.png?v=1";
+    dialog.classList.add("on");
+    dialog.classList.add("done");
+    dialogText.textContent = "* " + LINES_BEFORE[1];
+  }
+  if (location.hash === "#talk2") {
+    transformOn(false);
+    flowery.src = "flowery_pose_bouquet.png?v=1";
+    dialog.classList.add("on");
+    dialog.classList.add("done");
+    dialogText.textContent = "* " + LINES_AFTER[0];
+  }
+  if (location.hash === "#flowery") {
+    transformOn(false);
+    flowery.src = "flowery_idle.png?v=1";
+  }
+  if (location.hash === "#pose") {
+    transformOn(false);
+    flowery.src = "flowery_pose_bouquet.png?v=1";
+    figure.classList.add("pose-on");
+  }
+})();
+</script>
+</body>
+</html>
